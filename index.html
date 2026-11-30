@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JB-MECCA - Jualan Sesuai Budget</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:#eef2f5; color:#222; }
+  :root {
+    --biru-tua: #0a2540;
+    --biru-muda: #1e3a5f;
+    --biru-aksen: #007bff;
+    --biru-hover: #0056b3;
+    --emas: #ffd700;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--biru-tua), var(--biru-muda));
+    color:#fff; padding:20px; text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.15); position:relative;
+  }
+  header h1 { font-size:1.6rem; }
+  header p { font-size:.9rem; opacity:.95; margin-top:4px; }
+
+  .settings-container { position:absolute; top:15px; left:15px; z-index:100; }
+  .btn-gerigi {
+    background:rgba(255,255,255,0.2); border:none; color:white;
+    font-size:1.2rem; padding:8px 12px; border-radius:8px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .btn-gerigi:hover { background:rgba(255,255,255,0.4); }
+  .dropdown-menu {
+    display:none; position:absolute; top:45px; left:0; background:#fff;
+    min-width:220px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    overflow:hidden; flex-direction:column; z-index:200;
+  }
+  .dropdown-menu.show { display:flex; }
+  .dropdown-menu .user-name {
+    padding:12px 15px; font-weight:700; color:var(--biru-tua);
+    border-bottom:1px solid #eee; background:#f8f9fa;
+  }
+  .dropdown-menu button {
+    background:none; border:none; text-align:left; padding:12px 15px;
+    font-size:0.9rem; color:#333; cursor:pointer; width:100%; font-weight:600;
+  }
+  .dropdown-menu button:hover { background:#f0f0f0; }
+  .dropdown-menu button.btn-logout { color:#ff4d4d; }
+
+  .mc-info {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3);
+    padding:8px 16px; border-radius:30px; margin-top:12px;
+    text-decoration:none; color:#fff; font-weight:600; font-size:0.95rem;
+  }
+  .mc-info:hover { background:rgba(255,255,255,0.3); }
+
+  .container { max-width:1000px; margin:0 auto; padding:20px; }
+
+  .filter-box {
+    background:#fff; border-radius:14px; padding:16px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:20px;
+  }
+  .filter-box label {
+    font-weight:600; font-size:.9rem; display:block; margin-bottom:8px; color:var(--biru-tua);
+  }
+  .filter-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .filter-row input[type="number"],
+  .filter-row input[type="text"] {
+    flex:1; min-width:140px; padding:10px 12px;
+    border:1px solid #ddd; border-radius:10px; font-size:1rem;
+  }
+  .filter-row button {
+    padding:10px 18px; border:none; border-radius:10px; cursor:pointer;
+    background:var(--biru-tua); color:#fff; font-weight:600; font-size:.95rem;
+  }
+  .filter-row button:hover { background:var(--biru-muda); }
+  .filter-row button.btn-abu { background:var(--biru-muda); }
+  .filter-row button.btn-abu:hover { background:#152a45; }
+
+  .quick-budget { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .quick-budget button {
+    padding:7px 14px; border:1px solid var(--biru-tua); background:#fff;
+    color:var(--biru-tua); border-radius:20px; cursor:pointer; font-size:.85rem;
+  }
+  .quick-budget button.active { background:var(--biru-tua); color:#fff; }
+
+  .btn-tambah {
+    display:block; width:100%; margin-top:15px; padding:12px;
+    background:var(--biru-tua); color:#fff; border:none; border-radius:10px;
+    font-weight:600; font-size:1rem; cursor:pointer; text-align:center;
+  }
+  .btn-tambah:hover { background:var(--biru-muda); }
+
+  .btn-buat-grup {
+    display:block; width:100%; margin-top:10px; padding:12px;
+    background:var(--biru-tua); color:#fff; border:none; border-radius:10px;
+    font-weight:600; font-size:1rem; cursor:pointer; text-align:center;
+  }
+  .btn-buat-grup:hover { background:var(--biru-muda); }
+
+  #daftarGrupContainer {
+    margin-top:16px;
+    padding-top:12px;
+    border-top:1px solid #eee;
+  }
+  #daftarGrupContainer:empty { display:none; border:none; margin:0; padding:0; }
+  .grup-label {
+    font-weight:600; font-size:.9rem; color:var(--biru-tua);
+    display:block; margin-bottom:8px;
+  }
+  .grup-item {
+    display:block; width:100%; text-align:left; padding:11px 14px;
+    margin-bottom:6px; background:#eef2f7; border:1px solid #c5d0de;
+    border-radius:10px; cursor:pointer; font-size:0.9rem; font-weight:600;
+    color:var(--biru-tua);
+  }
+  .grup-item:hover { background:#dce4ee; }
+  .grup-item small { font-weight:400; color:#666; font-size:0.75rem; }
+
+  .grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;
+  }
+  .card {
+    background:#fff; border-radius:14px; overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    display:flex; flex-direction:column; transition:transform .15s;
+  }
+  .card:hover { transform:translateY(-3px); }
+
+  .img-container {
+    position:relative; width:100%; height:180px; background:#e0e0e0;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; color:#888;
+  }
+  .img-container img { width:100%; height:100%; object-fit:cover; display:none; }
+  .img-container.has-image img { display:block; }
+  .img-container.has-image .placeholder-text { display:none; }
+  .upload-btn {
+    position:absolute; bottom:8px; right:8px;
+    background:rgba(0,0,0,0.6); color:white; padding:6px 12px;
+    border-radius:20px; font-size:0.75rem; cursor:pointer; border:none;
+  }
+  .upload-btn:hover { background:rgba(0,0,0,0.8); }
+  .upload-btn input[type="file"] { display:none; }
+
+  .card-body { padding:12px 14px; flex:1; display:flex; flex-direction:column; }
+  .card-body h3 { font-size:1.05rem; margin-bottom:4px; color:var(--biru-tua); display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+  .card-body .penjual {
+    font-size:.8rem; color:#777; margin-bottom:8px;
+    display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+  }
+  .penjual::before { content:"👤"; }
+  .harga { font-size:1.2rem; font-weight:700; color:var(--biru-tua); margin-bottom:10px; }
+  .card-body .btn-panggil {
+    margin-top:auto; padding:10px; border:none; border-radius:10px;
+    background:var(--biru-tua); color:#fff; font-weight:600; cursor:pointer; font-size:.9rem;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .card-body .btn-panggil:hover { background:var(--biru-muda); }
+  .btn-hapus {
+    background:var(--biru-tua); color:white; border:none; border-radius:8px;
+    padding:6px 10px; font-size:0.8rem; cursor:pointer; margin-top:8px; width:100%;
+  }
+  .btn-hapus:hover { background:var(--biru-muda); }
+
+  .empty { text-align:center; padding:40px; color:#888; grid-column:1/-1; }
+.notif {
+  position:fixed; top:20px; right:20px; background:#fff;
+  border-left:5px solid #25d366; padding:14px 18px; border-radius:10px;
+  box-shadow:0 6px 20px rgba(0,0,0,.2); max-width:320px; z-index:9999;
+  animation:slideIn .3s ease; display:flex; gap:10px; align-items:flex-start;
+}
+.notif.error { border-left-color:#ff4d4d; }
+.notif .icon { font-size:1.4rem; }
+.notif span { font-size:.85rem; color:#444; }
+@keyframes slideIn {
+  from { transform:translateX(120%); } to { transform:translateX(0); }
+}
+
+.modal-overlay {
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.5); display:none; align-items:center;
+  justify-content:center; z-index:1000;
+}
+.modal-overlay.active { display:flex; }
+.modal {
+  background:#fff; width:90%; max-width:400px; border-radius:14px;
+  padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  animation:popIn .2s ease; position:relative; max-height:90vh; overflow-y:auto;
+}
+@keyframes popIn {
+  from { transform:scale(0.9); opacity:0; } to { transform:scale(1); opacity:1; }
+}
+.modal h2 { font-size:1.2rem; margin-bottom:15px; text-align:center; color:var(--biru-tua); }
+.form-group { margin-bottom:12px; }
+.form-group label {
+  font-size:0.85rem; font-weight:600; display:block; margin-bottom:5px; color:var(--biru-tua);
+}
+.form-group input, .form-group select {
+  width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:0.95rem;
+}
+.modal-actions { display:flex; gap:10px; margin-top:15px; }
+.modal-actions button {
+  flex:1; padding:10px; border:none; border-radius:8px; font-weight:600; cursor:pointer;
+}
+.btn-batal { background:var(--biru-muda); color:#fff; }
+.btn-batal:hover { background:#152a45; }
+.btn-simpan { background:var(--biru-tua); color:#fff; }
+.btn-simpan:hover { background:var(--biru-muda); }
+
+.auth-container {
+  display:none; flex-direction:column; justify-content:center;
+  align-items:center; min-height:80vh; padding:20px;
+}
+.auth-container.active { display:flex; }
+.auth-box {
+  background:#fff; width:100%; max-width:400px; padding:30px 25px;
+  border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.1);
+  border-top:5px solid var(--biru-tua); position:relative;
+}
+.auth-box h2 { text-align:center; color:var(--biru-tua); margin-bottom:20px; font-size:1.4rem; }
+.auth-box .form-group { margin-bottom:15px; }
+.auth-box input {
+  width:100%; padding:12px; border:1px solid #ccc; border-radius:8px;
+  font-size:1rem; outline:none;
+}
+.auth-box input:focus { border-color:var(--biru-aksen); }
+.auth-btn {
+  width:100%; padding:12px; border:none; border-radius:8px;
+  background:var(--biru-tua); color:#fff; font-weight:700; font-size:1rem;
+  cursor:pointer; margin-top:10px;
+}
+.auth-btn:hover { background:var(--biru-muda); }
+.auth-toggle { text-align:center; margin-top:15px; font-size:0.9rem; color:#555; }
+.auth-toggle a {
+  color:var(--biru-tua); text-decoration:none; font-weight:600; cursor:pointer;
+}
+.auth-toggle a:hover { text-decoration:underline; }
+
+.btn-paksa-hapus {
+  background:var(--biru-tua); color:white; border:none; width:100%;
+  padding:10px; border-radius:8px; font-weight:600; margin-top:10px;
+  cursor:pointer; font-size:0.85rem;
+}
+.btn-paksa-hapus:hover { background:var(--biru-muda); }
+
+#mainContent { display:none; }
+#mainContent.active { display:block; }
+footer { text-align:center; padding:20px; font-size:.8rem; color:#888; }
+  .chat-toggle {
+    position:fixed; bottom:20px; right:20px; width:60px; height:60px;
+    border-radius:50%; background:var(--biru-tua); color:white;
+    font-size:1.5rem; border:none; cursor:pointer;
+    box-shadow:0 4px 15px rgba(10,37,64,0.4);
+    display:none; align-items:center; justify-content:center; z-index:900;
+  }
+  .chat-toggle:hover { transform:scale(1.1); background:var(--biru-muda); }
+  .chat-toggle.active { display:flex; }
+
+  .grub-toggle {
+    position:fixed; bottom:20px; left:20px; height:52px; padding:0 20px;
+    border-radius:26px; background:var(--biru-tua); color:white;
+    font-size:1rem; font-weight:700; border:none; cursor:pointer;
+    box-shadow:0 4px 15px rgba(10,37,64,0.4);
+    display:none; align-items:center; justify-content:center; gap:8px; z-index:900;
+  }
+  .grub-toggle:hover { background:var(--biru-muda); }
+  .grub-toggle.active { display:flex; }
+  .grub-toggle .badge-count {
+    background:#ffd700; color:#0a2540; font-size:0.75rem; font-weight:800;
+    min-width:22px; height:22px; border-radius:11px;
+    display:inline-flex; align-items:center; justify-content:center; padding:0 6px;
+  }
+
+  .grub-panel {
+    position:fixed; bottom:80px; left:20px; width:300px; max-height:380px;
+    background:#fff; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    display:none; flex-direction:column; overflow:hidden; z-index:901;
+    border:1px solid #ddd;
+  }
+  .grub-panel.active { display:flex; }
+  .grub-panel-header {
+    background:var(--biru-tua); color:white; padding:12px 15px; font-weight:700;
+    display:flex; justify-content:space-between; align-items:center; font-size:0.95rem;
+  }
+  .grub-panel-header button {
+    background:none; border:none; color:white; font-size:1.2rem; cursor:pointer;
+  }
+  .grub-panel-body {
+    flex:1; overflow-y:auto; padding:12px; background:#f4f6f8;
+  }
+  .grub-panel-body .grup-item { margin-bottom:8px; }
+  .grub-panel-empty {
+    text-align:center; color:#888; padding:30px 12px; font-size:0.9rem;
+  }
+
+  .chat-window {
+    position:fixed; bottom:90px; right:20px; width:320px; height:400px;
+    background:#fff; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    display:none; flex-direction:column; overflow:hidden; z-index:901;
+    border:1px solid #ddd;
+  }
+  .chat-window.active { display:flex; }
+  .chat-header {
+    background:var(--biru-tua); color:white; padding:12px 15px; font-weight:600;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .chat-header button { background:none; border:none; color:white; font-size:1.2rem; cursor:pointer; }
+  .chat-messages {
+    flex:1; padding:15px; overflow-y:auto; background:#f4f6f8;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .chat-msg {
+    max-width:80%; padding:8px 12px; border-radius:10px;
+    font-size:0.85rem; line-height:1.4; word-wrap:break-word;
+  }
+  .chat-msg.msg-me {
+    background:var(--biru-tua); color:white; align-self:flex-end;
+    border-bottom-right-radius:2px;
+  }
+  .chat-msg.msg-other {
+    background:#e4e6eb; color:#222; align-self:flex-start;
+    border-bottom-left-radius:2px;
+  }
+  .chat-msg .sender {
+    font-size:0.7rem; font-weight:700; margin-bottom:2px; display:block; opacity:0.8;
+  }
+  .chat-msg.msg-me .sender { text-align:right; color:#e0e0e0; }
+  .chat-msg.msg-other .sender { text-align:left; color:#555; }
+  .tag-admin {
+    background:linear-gradient(45deg, #ffd700, #ff8c00);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    font-weight:900;
+  }
+  .badge-admin {
+    background:#ffd700; color:#000; font-size:0.6rem; padding:2px 5px;
+    border-radius:4px; margin-left:5px; font-weight:bold; vertical-align:middle;
+  }
+  .chat-input-area {
+    padding:10px; background:#fff; border-top:1px solid #ddd; display:flex; gap:8px;
+  }
+  .chat-input-area input {
+    flex:1; padding:10px; border:1px solid #ccc; border-radius:20px;
+    outline:none; font-size:0.9rem;
+  }
+  .chat-input-area input:focus { border-color:var(--biru-tua); }
+  .chat-input-area button {
+    background:var(--biru-tua); color:white; border:none;
+    padding:10px 15px; border-radius:20px; font-weight:600; cursor:pointer;
+  }
+  .chat-input-area button:hover { background:var(--biru-muda); }
+
+  #chatGrupWindow {
+    bottom:20px; right:20px; height:450px; width:340px; z-index:902;
+  }
+
+  .offline-hint {
+    font-size:0.75rem; color:#888; text-align:center; padding:4px 0;
+  }
+
+  .admin-user-row {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:8px; padding:12px; border:1px solid #eee; border-radius:10px;
+    margin-bottom:8px; background:#fafafa; flex-wrap:wrap;
+  }
+  .admin-user-row.banned { background:#fff5f5; border-color:#fecaca; }
+  .admin-user-info { flex:1; min-width:140px; }
+  .admin-user-info strong { display:block; font-size:0.95rem; color:#0a2540; }
+  .admin-user-info span { font-size:0.8rem; color:#666; }
+  .admin-user-actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .admin-user-actions button {
+    padding:6px 10px; border:none; border-radius:6px; font-size:0.75rem;
+    font-weight:600; cursor:pointer; white-space:nowrap;
+  }
+  .btn-ban { background:var(--biru-tua); color:#fff; }
+  .btn-ban:hover { background:var(--biru-muda); }
+  .btn-unban { background:var(--biru-tua); color:#fff; }
+  .btn-unban:hover { background:var(--biru-muda); }
+  .btn-del-user { background:var(--biru-tua); color:#fff; }
+  .btn-del-user:hover { background:var(--biru-muda); }
+  .badge-banned {
+    display:inline-block; background:#ef4444; color:#fff;
+    font-size:0.65rem; padding:2px 6px; border-radius:4px;
+    font-weight:700; margin-left:4px;
+  }
+  .admin-empty { text-align:center; color:#888; padding:20px; font-size:0.9rem; }
+
+  /* ===== VERIFIED BADGE ===== */
+  .verified-badge {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:18px; height:18px; margin-left:4px; vertical-align:middle;
+    background:var(--biru-aksen); border-radius:50%;
+    color:#fff; font-size:11px; font-weight:900; line-height:1;
+    box-shadow:0 1px 3px rgba(0,123,255,.5);
+    flex-shrink:0;
+  }
+  .verified-badge.big { width:20px; height:20px; font-size:12px; }
+
+  .btn-bukti {
+    display:block; width:100%; margin-top:8px; padding:9px;
+    background:#fff; color:var(--biru-tua); border:1.5px solid var(--biru-tua);
+    border-radius:8px; font-weight:600; font-size:0.82rem; cursor:pointer;
+  }
+  .btn-bukti:hover { background:var(--biru-tua); color:#fff; }
+  .btn-bukti.verified {
+    background:#e6f2ff; color:var(--biru-aksen); border-color:var(--biru-aksen);
+    cursor:default;
+  }
+  .btn-bukti.verified:hover { background:#e6f2ff; color:var(--biru-aksen); }
+
+  .bukti-row {
+    display:flex; gap:10px; align-items:center; padding:10px;
+    border:1px solid #eee; border-radius:10px; margin-bottom:8px; background:#fafafa;
+    flex-wrap:wrap;
+  }
+  .bukti-row .bukti-thumb {
+    width:56px; height:56px; border-radius:8px; object-fit:cover;
+    background:#e0e0e0; flex-shrink:0;
+  }
+  .bukti-row .bukti-info { flex:1; min-width:120px; }
+  .bukti-row .bukti-info strong { display:block; font-size:0.85rem; color:#0a2540; }
+  .bukti-row .bukti-info span { font-size:0.75rem; color:#666; }
+  .bukti-actions { display:flex; gap:6px; }
+  .bukti-actions button {
+    padding:6px 10px; border:none; border-radius:6px; font-size:0.72rem;
+    font-weight:700; cursor:pointer; white-space:nowrap;
+  }
+  .btn-acc { background:#16a34a; color:#fff; }
+  .btn-rej { background:#dc2626; color:#fff; }
+  .btn-acc:hover, .btn-rej:hover { filter:brightness(1.1); }
+
+  .verif-progress {
+    background:#eef2f7; border-radius:8px; padding:10px 12px;
+    font-size:0.8rem; color:#0a2540; margin-bottom:10px; font-weight:600;
+    display:flex; align-items:center; flex-wrap:wrap; gap:4px;
+  }
+  .verif-progress .bar {
+    width:100%; height:6px; background:#c5d0de; border-radius:3px; margin-top:6px; overflow:hidden;
+  }
+  .verif-progress .bar span {
+    display:block; height:100%; background:var(--biru-aksen); border-radius:3px;
+    transition:width .3s;
+  }
+</style>
+</head>
+<body>
+<!-- ========== LOGIN / DAFTAR ========== -->
+<div class="auth-container active" id="authSection">
+  <div class="auth-box" id="loginBox">
+    <h2>🔐 Login</h2>
+    <div class="form-group">
+      <input type="text" id="loginUser" placeholder="Username" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <input type="password" id="loginPass" placeholder="Password">
+    </div>
+    <button type="button" class="auth-btn" id="btnLogin">Masuk</button>
+    <div class="auth-toggle">
+      Belum punya akun? <a href="javascript:void(0)" id="linkDaftar">Daftar di sini</a>
+    </div>
+  </div>
+
+  <div class="auth-box" id="daftarBox" style="display:none;">
+    <h2>📝 Daftar Akun</h2>
+    <div class="form-group">
+      <input type="text" id="daftarUser" placeholder="Buat Username" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <input type="tel" id="daftarNoWA" placeholder="No WhatsApp (cth: 62877...)" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <input type="password" id="daftarPass" placeholder="Buat Password">
+    </div>
+    <div class="form-group">
+      <input type="password" id="daftarPassConfirm" placeholder="Ulangi Password">
+    </div>
+    <button type="button" class="auth-btn" id="btnDaftar">Daftar</button>
+    <button type="button" class="btn-paksa-hapus" id="btnPaksaHapus">ℹ️ Bantuan akun / nomor terdaftar</button>
+    <div class="auth-toggle">
+      Sudah punya akun? <a href="javascript:void(0)" id="linkLogin">Login di sini</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAIN ========== -->
+<div id="mainContent">
+  <header>
+    <div class="settings-container">
+      <button type="button" class="btn-gerigi" id="btnGerigi">⚙️</button>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <div class="user-name" id="namaUserDisplay">👤 User</div>
+        <button type="button" id="btnGantiSandi">🔑 Ganti Kata Sandi</button>
+        <button type="button" id="btnKelolaUser" style="display:none;">🛡️ Kelola Pengguna</button>
+        <button type="button" id="btnVerifikasiBukti" style="display:none;">✅ Verifikasi Bukti Transaksi</button>
+        <button type="button" class="btn-logout" id="btnLogout">🚪 Logout</button>
+      </div>
+    </div>
+    <h1>🛒 JB-MECCA</h1>
+    <p>Pilih jualan sesuai budget kamu — langsung panggil penjual!</p>
+    <a href="https://wa.me/6287763864965" target="_blank" class="mc-info">
+      <span>📞</span><span>No MC: +62 877-6386-4965</span>
+    </a>
+  </header>
+
+  <div class="container">
+    <div class="filter-box">
+      <label>💰 Filter sesuai budget maksimal:</label>
+      <div class="filter-row">
+        <input type="number" id="budgetInput" placeholder="Contoh: 50000" min="0">
+        <button type="button" id="btnCariBudget">Cari</button>
+        <button type="button" class="btn-abu" id="btnResetBudget">Reset</button>
+      </div>
+      <div class="quick-budget">
+        <button type="button" data-budget="25000">≤ 25rb</button>
+        <button type="button" data-budget="50000">≤ 50rb</button>
+        <button type="button" data-budget="100000">≤ 100rb</button>
+        <button type="button" data-budget="200000">≤ 200rb</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label>🔍 Cari nama jualan:</label>
+        <div class="filter-row">
+          <input type="text" id="searchInput" placeholder="Ketik nama produk...">
+        </div>
+      </div>
+
+      <button type="button" class="btn-tambah" id="btnTambahJualan">➕ Tambah Jualan Baru</button>
+      <button type="button" class="btn-buat-grup" id="btnBuatGrup">👥 Buat Grup Nego (Pembeli + Penjual + Admin)</button>
+
+      <div id="daftarGrupContainer"></div>
+    </div>
+
+    <div class="grid" id="produkGrid"></div>
+  </div>
+  <footer>© 2026 JB-MECCA — Pesanan diteruskan ke WhatsApp penjual</footer>
+</div>
+<!-- Modal Tambah Jualan -->
+<div class="modal-overlay" id="modalTambah">
+  <div class="modal">
+    <h2>➕ Tambah Jualan</h2>
+    <div class="form-group">
+      <label>Nama Jualan</label>
+      <input type="text" id="inputNama" placeholder="Contoh: Nasi Goreng">
+    </div>
+    <div class="form-group">
+      <label>Harga (Rp)</label>
+      <input type="number" id="inputHarga" placeholder="Contoh: 25000" min="0" step="1">
+    </div>
+    <div class="form-group" style="display:none;">
+      <input type="text" id="inputPenjual" readonly>
+    </div>
+    <div class="form-group">
+      <label>Foto Jualan (Opsional, maks. 3MB)</label>
+      <input type="file" id="inputFoto" accept="image/*">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-batal" id="btnBatalTambah">Batal</button>
+      <button type="button" class="btn-simpan" id="btnSimpanJualan">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ganti Sandi -->
+<div class="modal-overlay" id="modalSandi">
+  <div class="modal">
+    <h2>🔑 Ganti Kata Sandi</h2>
+    <div class="form-group">
+      <label>Password Lama</label>
+      <input type="password" id="sandiLama" placeholder="Masukkan password saat ini">
+    </div>
+    <div class="form-group">
+      <label>Password Baru</label>
+      <input type="password" id="sandiBaru" placeholder="Masukkan password baru">
+    </div>
+    <div class="form-group">
+      <label>Ulangi Password Baru</label>
+      <input type="password" id="sandiBaruConfirm" placeholder="Ulangi password baru">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-batal" id="btnBatalSandi">Batal</button>
+      <button type="button" class="btn-simpan" id="btnSimpanSandi">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Buat Grup -->
+<div class="modal-overlay" id="modalBuatGrup">
+  <div class="modal">
+    <h2>👥 Buat Grup Nego</h2>
+    <div class="form-group">
+      <label>Nama Grup</label>
+      <input type="text" id="inputNamaGrup" placeholder="Contoh: Nego Nasi Goreng">
+    </div>
+    <div class="form-group">
+      <label>No Penjual (WhatsApp)</label>
+      <input type="text" id="inputPenjualGrup" placeholder="Contoh: 6287763864965">
+    </div>
+    <p style="font-size:0.75rem; color:#777; margin-bottom:10px;">
+      *Admin (MC) otomatis bisa ikut chat grup.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn-batal" id="btnBatalGrup">Batal</button>
+      <button type="button" class="btn-simpan" id="btnSimpanGrup">Buat Grup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Kelola Pengguna (Admin) -->
+<div class="modal-overlay" id="modalKelolaUser">
+  <div class="modal" style="max-width:480px;">
+    <h2>🛡️ Kelola Pengguna</h2>
+    <p style="font-size:0.8rem;color:#666;text-align:center;margin-bottom:14px;">
+      Hapus nomor / ban pengguna. Admin tidak bisa dihapus.
+    </p>
+    <div id="adminUserList" style="max-height:360px;overflow-y:auto;"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button type="button" class="btn-batal" id="btnTutupKelolaUser" style="flex:1;">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Verifikasi Bukti (Admin) -->
+<div class="modal-overlay" id="modalVerifikasi">
+  <div class="modal" style="max-width:500px;">
+    <h2>✅ Verifikasi Bukti Transaksi</h2>
+    <p style="font-size:0.8rem;color:#666;text-align:center;margin-bottom:14px;">
+      Setujui 20 bukti transaksi penjual agar dapat centang biru.
+    </p>
+    <div id="verifUserList" style="max-height:400px;overflow-y:auto;"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button type="button" class="btn-batal" id="btnTutupVerifikasi" style="flex:1;">Tutup</button>
+    </div>
+  </div>
+</div>
+<!-- Tombol Grub di bawah kiri -->
+<button type="button" class="grub-toggle" id="grubToggleBtn" title="Daftar Grub">
+  👥 Grub <span class="badge-count" id="grubCount" style="display:none;">0</span>
+</button>
+<div class="grub-panel" id="grubPanel">
+  <div class="grub-panel-header">
+    <span>👥 Daftar Grub</span>
+    <button type="button" id="btnTutupGrubPanel">✖</button>
+  </div>
+  <div class="grub-panel-body" id="grubPanelBody">
+    <div class="grub-panel-empty">Belum ada grub. Buat dulu lewat tombol "Buat Grup Nego".</div>
+  </div>
+</div>
+
+<!-- Chat Global -->
+<button type="button" class="chat-toggle" id="chatToggleBtn" title="Chat Global">💬</button>
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <span>🌐 Chat Global JB-MECCA</span>
+    <button type="button" id="btnTutupChat">✖</button>
+  </div>
+  <div class="offline-hint" id="offlineHint" style="display:none;">Mode offline (data disimpan di perangkat ini)</div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-input-area">
+    <input type="text" id="chatInput" placeholder="Ketik pesan...">
+    <button type="button" id="btnKirimChat">Kirim</button>
+  </div>
+</div>
+
+<!-- Chat Grup -->
+<div class="chat-window" id="chatGrupWindow">
+  <div class="chat-header">
+    <span id="judulGrupChat">👥 Grup Nego</span>
+    <button type="button" id="btnTutupGrup">✖</button>
+  </div>
+  <div class="chat-messages" id="chatGrupMessages"></div>
+  <div class="chat-input-area">
+    <input type="text" id="chatGrupInput" placeholder="Ketik pesan nego...">
+    <button type="button" id="btnKirimGrup">Kirim</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  "use strict";
+
+  const APP_VERSION = "v1.7";
+
+  // ============================================================
+  // ISI KREDENSIAL SUPABASE KAMU DI SINI
+  // ============================================================
+  const SUPABASE_URL = "https://esrpjwagxkwvlbebjvbp.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_45mViqnkU8YZPTheN9YOgw_SWCXRgyy";
+
+  let supabaseClient = null;
+  let useSupabase = false;
+
+  try {
+    if (SUPABASE_URL && SUPABASE_ANON_KEY && typeof supabase !== "undefined") {
+      supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      useSupabase = true;
+    }
+  } catch (e) {
+    useSupabase = false;
+  }
+
+  // ========== STATE ==========
+  let dbUsers = { "admin": { pass: "admin123", wa: "6287763864965" } };
+  let produkList = [];
+  let currentUserLogin = "";
+  let currentBudget = null;
+  let currentGrupId = null;
+  let tempFotoBase64 = "";
+  let realtimeGrupChannel = null;
+  let realtimeChatChannel = null;
+  let fotoSedangDiproses = false;
+function loadUsers() {
+  try {
+    const ver = localStorage.getItem("jbmecca_version");
+    if (ver !== APP_VERSION) {
+      localStorage.setItem("jbmecca_version", APP_VERSION);
+    }
+    const saved = localStorage.getItem("jbmecca_users");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === "object") dbUsers = parsed;
+    }
+    if (!dbUsers["admin"]) {
+      dbUsers["admin"] = { pass: "admin123", wa: "6287763864965" };
+    }
+  } catch (e) {}
+}
+
+function saveUsers() {
+  safeSetItem("jbmecca_users", JSON.stringify(dbUsers));
+}
+
+function loadProduk() {
+  try {
+    const raw = localStorage.getItem("produkList");
+    if (raw) {
+      produkList = JSON.parse(raw) || [];
+      produkList = produkList.map(function (p, i) {
+        if (!p.id) p.id = "p_" + Date.now() + "_" + i;
+        return p;
+      });
+    }
+  } catch (e) { produkList = []; }
+}
+
+function saveProduk() {
+  var toSave = produkList;
+  if (useSupabase) {
+    toSave = produkList.map(function (p) {
+      return {
+        id: p.id,
+        nama: p.nama,
+        harga: p.harga,
+        noPenjual: p.noPenjual,
+        gambar: (p.gambar && p.gambar.indexOf("http") === 0) ? p.gambar : ""
+      };
+    });
+  }
+  if (!safeSetItem("produkList", JSON.stringify(toSave))) {
+    showNotif("Penyimpanan lokal penuh. Data utama di cloud aman.", true);
+  }
+}
+
+async function muatProdukDariCloud() {
+  if (!useSupabase || !supabaseClient) return;
+  try {
+    var res = await supabaseClient.from("produk").select("*").order("created_at", { ascending: false });
+    if (res.error) {
+      console.warn("Gagal muat produk:", res.error.message);
+      return;
+    }
+    if (Array.isArray(res.data)) {
+      produkList = res.data.map(function (row) {
+        return {
+          id: String(row.id || ""),
+          nama: String(row.nama || ""),
+          harga: Math.max(0, Number(row.harga) || 0),
+          noPenjual: String(row.no_penjual || ""),
+          gambar: String(row.gambar_url || "")
+        };
+      }).filter(function (p) { return p.id && p.nama; });
+      saveProduk();
+      renderProduk();
+    }
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+async function simpanProdukKeCloud(p) {
+  if (!useSupabase || !supabaseClient) return true;
+  try {
+    var res = await supabaseClient.from("produk").upsert({
+      id: p.id,
+      nama: p.nama,
+      harga: p.harga,
+      no_penjual: p.noPenjual,
+      gambar_url: (p.gambar && p.gambar.indexOf("data:") === 0) ? "" : (p.gambar || ""),
+      updated_at: new Date().toISOString()
+    });
+    if (res.error) {
+      console.warn(res.error);
+      return false;
+    }
+    if (p.gambar && p.gambar.indexOf("data:") === 0) {
+      await uploadGambarProduk(p.id, p.gambar);
+    }
+    return true;
+  } catch (e) {
+    console.warn(e);
+    return false;
+  }
+}
+
+async function hapusProdukDariCloud(id) {
+  if (!useSupabase || !supabaseClient) return;
+  try {
+    await supabaseClient.from("produk").delete().eq("id", id);
+    try { await supabaseClient.storage.from("produk-foto").remove([id + ".jpg"]); } catch (e) {}
+  } catch (e) {}
+}
+
+async function uploadGambarProduk(id, dataUrl) {
+  if (!useSupabase || !supabaseClient) return;
+  try {
+    var blob = dataURLtoBlob(dataUrl);
+    if (!blob) return;
+    var path = id + ".jpg";
+    var uploaded = await supabaseClient.storage.from("produk-foto").upload(path, blob, {
+      contentType: "image/jpeg",
+      upsert: true
+    });
+    if (uploaded.error) throw uploaded.error;
+    var pub = supabaseClient.storage.from("produk-foto").getPublicUrl(path);
+    var url = pub && pub.data && pub.data.publicUrl;
+    if (url) {
+      await supabaseClient.from("produk").update({ gambar_url: url }).eq("id", id);
+      for (var i = 0; i < produkList.length; i++) {
+        if (produkList[i].id === id) {
+          produkList[i].gambar = url;
+          break;
+        }
+      }
+      saveProduk();
+      renderProduk();
+    }
+  } catch (e) {
+    console.warn("Upload foto gagal:", e);
+  }
+}
+
+function dataURLtoBlob(dataUrl) {
+  try {
+    var parts = dataUrl.split(",");
+    var mime = parts[0].match(/:(.*?);/)[1];
+    var bstr = atob(parts[1]);
+    var n = bstr.length;
+    var u8 = new Uint8Array(n);
+    while (n--) u8[n] = bstr.charCodeAt(n);
+    return new Blob([u8], { type: mime });
+  } catch (e) {
+    return null;
+  }
+}
+
+function getChat() {
+  try { return JSON.parse(localStorage.getItem("jbmecca_chat") || "[]"); } catch (e) { return []; }
+}
+function saveChat(arr) {
+  try { localStorage.setItem("jbmecca_chat", JSON.stringify(arr.slice(-80))); } catch (e) {}
+}
+function getGrupList() {
+  try {
+    var raw = localStorage.getItem("jbmecca_grup");
+    if (!raw) return [];
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function saveGrupList(arr) {
+  return safeSetItem("jbmecca_grup", JSON.stringify(arr || []));
+}
+function getPesanGrup(id) {
+  try { return JSON.parse(localStorage.getItem("jbmecca_pg_" + id) || "[]"); } catch (e) { return []; }
+}
+function savePesanGrup(id, arr) {
+  safeSetItem("jbmecca_pg_" + id, JSON.stringify((arr || []).slice(-100)));
+}
+
+function safeSetItem(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (e) {
+    console.warn("Penyimpanan lokal penuh untuk:", key, e);
+    return false;
+  }
+}
+
+function compressImage(file, maxWidth, quality, callback) {
+  maxWidth = maxWidth || 700;
+  quality = quality || 0.55;
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement("canvas");
+      var w = img.width;
+      var h = img.height;
+      if (w > maxWidth) {
+        h = Math.round(h * (maxWidth / w));
+        w = maxWidth;
+      }
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = function () { callback(ev.target.result); };
+    img.src = ev.target.result;
+  };
+  reader.onerror = function () { callback(""); };
+  reader.readAsDataURL(file);
+}
+
+loadUsers();
+loadProduk();
+
+// ========== HELPERS ==========
+function $(id) { return document.getElementById(id); }
+
+function showNotif(pesan, isError) {
+  var el = document.createElement("div");
+  el.className = "notif" + (isError ? " error" : "");
+  var icon = document.createElement("div");
+  icon.className = "icon";
+  icon.textContent = isError ? "⚠️" : "ℹ️";
+  var body = document.createElement("div");
+  var message = document.createElement("span");
+  message.textContent = String(pesan == null ? "" : pesan);
+  body.appendChild(message);
+  el.appendChild(icon);
+  el.appendChild(body);
+  document.body.appendChild(el);
+  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+}
+
+function rupiah(n) {
+  return "Rp " + Number(n).toLocaleString("id-ID");
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalisasiWA(no) {
+  no = String(no || "").replace(/\D/g, "");
+  if (no.indexOf("0") === 0) no = "62" + no.slice(1);
+  return no;
+}
+// ========== AUTH ==========
+function tampilkanDaftar() {
+  $("loginBox").style.display = "none";
+  $("daftarBox").style.display = "block";
+}
+function tampilkanLogin() {
+  $("daftarBox").style.display = "none";
+  $("loginBox").style.display = "block";
+}
+
+function paksaHapusNomor() {
+  showNotif("Demi keamanan, akun tidak bisa dihapus hanya dengan memasukkan nomor WhatsApp. Hubungi admin untuk bantuan reset.", true);
+}
+
+function prosesDaftar() {
+  var user = ($("daftarUser").value || "").trim();
+  var noWA = ($("daftarNoWA").value || "").trim().replace(/\s+/g, "");
+  var pass = $("daftarPass").value || "";
+  var passConfirm = $("daftarPassConfirm").value || "";
+
+  if (!user || !noWA || !pass) {
+    showNotif("Semua kolom harus diisi!", true);
+    return;
+  }
+  if (user.length < 3) {
+    showNotif("Username minimal 3 karakter!", true);
+    return;
+  }
+  if (noWA.length < 10 || !/^\d+$/.test(noWA)) {
+    showNotif("No WhatsApp tidak valid! Pakai format 628xxx", true);
+    return;
+  }
+  if (pass.length < 4) {
+    showNotif("Password minimal 4 karakter!", true);
+    return;
+  }
+  if (pass !== passConfirm) {
+    showNotif("Password tidak cocok!", true);
+    return;
+  }
+  if (dbUsers[user]) {
+    showNotif("Username sudah terdaftar!", true);
+    return;
+  }
+
+  var nomorSudah = false;
+  for (var k in dbUsers) {
+    if (dbUsers[k] && dbUsers[k].wa === noWA) {
+      nomorSudah = true;
+      break;
+    }
+  }
+  if (nomorSudah) {
+    showNotif("No WhatsApp sudah terdaftar! Hubungi admin jika ini akun Anda.", true);
+    return;
+  }
+
+  dbUsers[user] = { pass: pass, wa: noWA, banned: false };
+  saveUsers();
+  showNotif("Pendaftaran berhasil! Silakan login.");
+  tampilkanLogin();
+  $("loginUser").value = user;
+  $("daftarUser").value = "";
+  $("daftarNoWA").value = "";
+  $("daftarPass").value = "";
+  $("daftarPassConfirm").value = "";
+}
+
+function prosesLogin() {
+  var user = ($("loginUser").value || "").trim();
+  var pass = $("loginPass").value || "";
+
+  if (!user || !pass) {
+    showNotif("Masukkan Username dan Password!", true);
+    return;
+  }
+  if (dbUsers[user] && dbUsers[user].pass === pass) {
+    if (dbUsers[user].banned) {
+      showNotif("Akun Anda telah di-ban oleh admin. Hubungi MC.", true);
+      return;
+    }
+    currentUserLogin = user;
+    tampilkanKontenUtama(user);
+    $("loginPass").value = "";
+  } else {
+    showNotif("Username atau Password salah!", true);
+  }
+}
+
+function tampilkanKontenUtama(username) {
+  $("authSection").classList.remove("active");
+  $("mainContent").classList.add("active");
+  $("namaUserDisplay").textContent = "👤 " + username;
+  $("chatToggleBtn").classList.add("active");
+  $("grubToggleBtn").classList.add("active");
+  $("offlineHint").style.display = "block";
+
+  var isAdmin = username === "admin" || username === "MC";
+  $("btnKelolaUser").style.display = isAdmin ? "block" : "none";
+  $("btnVerifikasiBukti").style.display = isAdmin ? "block" : "none";
+
+  renderProduk();
+  muatChat();
+  muatDaftarGrup();
+  muatProdukDariCloud();
+  if ($("offlineHint")) {
+    $("offlineHint").textContent = useSupabase
+      ? "Terhubung Supabase (data di cloud)"
+      : "Mode offline (data disimpan di perangkat ini)";
+  }
+}
+
+function prosesLogout() {
+  currentUserLogin = "";
+  currentGrupId = null;
+  $("mainContent").classList.remove("active");
+  $("authSection").classList.add("active");
+  $("loginUser").value = "";
+  $("loginPass").value = "";
+  $("dropdownMenu").classList.remove("show");
+  $("chatWindow").classList.remove("active");
+  $("chatToggleBtn").classList.remove("active");
+  $("chatGrupWindow").classList.remove("active");
+  $("grubToggleBtn").classList.remove("active");
+  $("grubPanel").classList.remove("active");
+  if (useSupabase && supabaseClient) {
+    if (realtimeChatChannel) {
+      supabaseClient.removeChannel(realtimeChatChannel);
+      realtimeChatChannel = null;
+    }
+    if (realtimeGrupChannel) {
+      supabaseClient.removeChannel(realtimeGrupChannel);
+      realtimeGrupChannel = null;
+    }
+  }
+}
+
+function bukaModalSandi() {
+  $("dropdownMenu").classList.remove("show");
+  $("modalSandi").classList.add("active");
+  $("sandiLama").value = "";
+  $("sandiBaru").value = "";
+  $("sandiBaruConfirm").value = "";
+}
+function tutupModalSandi() {
+  $("modalSandi").classList.remove("active");
+}
+function simpanSandi() {
+  var user = currentUserLogin;
+  if (!user || !dbUsers[user]) return;
+  var lama = $("sandiLama").value;
+  var baru = $("sandiBaru").value;
+  var konfirmasi = $("sandiBaruConfirm").value;
+
+  if (dbUsers[user].pass !== lama) {
+    showNotif("Password lama salah!", true);
+    return;
+  }
+  if (!baru || baru.length < 4) {
+    showNotif("Password baru minimal 4 karakter!", true);
+    return;
+  }
+  if (baru !== konfirmasi) {
+    showNotif("Konfirmasi password baru tidak cocok!", true);
+    return;
+  }
+  dbUsers[user].pass = baru;
+  saveUsers();
+  showNotif("Kata sandi berhasil diubah!");
+  tutupModalSandi();
+}
+
+// ========== PRODUK ==========
+function renderProduk() {
+  var list = produkList.slice();
+
+  if (currentBudget !== null) {
+    list = list.filter(function (p) { return p.harga <= currentBudget; });
+  }
+
+  var q = (($("searchInput") && $("searchInput").value) || "").trim().toLowerCase();
+  if (q) {
+    list = list.filter(function (p) {
+      return (p.nama || "").toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  list.sort(function (a, b) { return a.harga - b.harga; });
+
+  var grid = $("produkGrid");
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="empty">😕 Belum ada jualan' +
+      (currentBudget !== null ? " di bawah budget " + rupiah(currentBudget) : "") +
+      (q ? ' dengan kata "' + escapeHtml(q) + '"' : "") +
+      '.<br>Klik tombol <b>"➕ Tambah Jualan Baru"</b> di atas.</div>';
+    return;
+  }
+
+  var currentWA = (dbUsers[currentUserLogin] && dbUsers[currentUserLogin].wa) || "";
+  var isAdmin = currentUserLogin === "admin" || currentUserLogin === "MC";
+
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    var p = list[i];
+    var hasImage = p.gambar && p.gambar.trim() !== "";
+    var canDelete = isAdmin || p.noPenjual === currentWA;
+    var verified = isPenjualVerified(p.noPenjual);
+
+    html += '<div class="card">';
+    html += '<div class="img-container ' + (hasImage ? "has-image" : "") + '" id="imgc-' + escapeHtml(p.id) + '">';
+    html += '<div class="placeholder-text" style="text-align:center;"><span style="font-size:2rem;margin-bottom:5px;display:block;">🖼️</span><span style="font-size:0.8rem;">Belum ada foto</span></div>';
+    html += '<img src="' + (p.gambar || "") + '" alt="" id="img-' + p.id + '" onerror="this.style.display=\'none\';var c=document.getElementById(\'imgc-' + p.id + '\');if(c)c.classList.remove(\'has-image\');">';
+    html += '<label class="upload-btn">📷 Upload<input type="file" accept="image/*" data-id="' + escapeHtml(p.id) + '" class="input-upload-foto"></label>';
+    html += '</div>';
+    html += '<div class="card-body">';
+    html += '<h3>' + escapeHtml(p.nama) +
+      (verified ? '<span class="verified-badge big" title="Penjual Terverifikasi">✓</span>' : '') +
+      '</h3>';
+    html += '<div class="penjual">Penjual: ' + escapeHtml(p.noPenjual) +
+      (verified ? '<span class="verified-badge" title="Terverifikasi">✓</span>' : '') +
+      '</div>';
+    html += '<div class="harga">' + rupiah(p.harga) + '</div>';
+    html += '<button type="button" class="btn-panggil" data-wa="' + escapeHtml(p.noPenjual) + '" data-nama="' + escapeHtml(p.nama) + '" data-harga="' + p.harga + '">📞 Panggil Penjual</button>';
+    if (canDelete) {
+      html += '<button type="button" class="btn-hapus" data-id="' + p.id + '">🗑️ Hapus Jualan</button>';
+    }
+    if (p.noPenjual === currentWA) {
+      var approvedCount = hitungBuktiApproved(currentWA);
+      html += '<button type="button" class="btn-bukti' + (approvedCount >= 20 ? " verified" : "") + '" data-wa="' + escapeHtml(currentWA) + '">' +
+        (approvedCount >= 20 ? '✅ Terverifikasi Penjual' : '📤 Upload Bukti Transaksi (' + approvedCount + '/20)') +
+        '</button>';
+    }
+    html += '</div></div>';
+  }
+  grid.innerHTML = html;
+
+  grid.querySelectorAll(".btn-panggil").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      panggilPenjual(btn.getAttribute("data-wa"), btn.getAttribute("data-nama"), Number(btn.getAttribute("data-harga")));
+    });
+  });
+  grid.querySelectorAll(".btn-hapus").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      hapusJualan(btn.getAttribute("data-id"));
+    });
+  });
+  grid.querySelectorAll(".input-upload-foto").forEach(function (inp) {
+    inp.addEventListener("change", function (e) {
+      uploadFoto(e, inp.getAttribute("data-id"));
+    });
+  });
+  grid.querySelectorAll(".btn-bukti").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var wa = btn.getAttribute("data-wa");
+      if (hitungBuktiApproved(wa) >= 20) {
+        showNotif("Penjual ini sudah terverifikasi (20 bukti disetujui).", false);
+        return;
+      }
+      bukaUploadBukti(wa);
+    });
+  });
+}
+
+function bukaModalTambah() {
+  $("modalTambah").classList.add("active");
+  $("inputNama").value = "";
+  $("inputHarga").value = "";
+  $("inputFoto").value = "";
+  tempFotoBase64 = "";
+  var noWa = (dbUsers[currentUserLogin] && dbUsers[currentUserLogin].wa) || "6287763864965";
+  $("inputPenjual").value = noWa;
+}
+function tutupModalTambah() {
+  $("modalTambah").classList.remove("active");
+}
+
+function simpanJualan() {
+  if (fotoSedangDiproses) {
+    showNotif("Tunggu sampai foto selesai diproses.", true);
+    return;
+  }
+  var nama = ($("inputNama").value || "").trim();
+  var harga = Number($("inputHarga").value);
+  var penjual = (dbUsers[currentUserLogin] && dbUsers[currentUserLogin].wa) || "6287763864965";
+
+  if (!nama) {
+    showNotif("Mohon isi Nama jualan!", true);
+    return;
+  }
+  if (!Number.isFinite(harga) || harga < 0) {
+    showNotif("Mohon isi Harga yang valid!", true);
+    return;
+  }
+
+  var item = {
+    id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    noPenjual: penjual,
+    gambar: tempFotoBase64,
+    nama: nama,
+    harga: harga
+  };
+  produkList.push(item);
+  saveProduk();
+  tutupModalTambah();
+  renderProduk();
+  showNotif("Jualan berhasil ditambahkan!");
+  simpanProdukKeCloud(item);
+}
+
+function hapusJualan(id) {
+  if (!confirm("Yakin ingin menghapus jualan ini?")) return;
+  var idx = -1;
+  for (var i = 0; i < produkList.length; i++) {
+    if (produkList[i].id === id) { idx = i; break; }
+  }
+  if (idx === -1) return;
+
+  var p = produkList[idx];
+  var currentWA = (dbUsers[currentUserLogin] && dbUsers[currentUserLogin].wa) || "";
+  var isAdmin = currentUserLogin === "admin" || currentUserLogin === "MC";
+  if (!isAdmin && p.noPenjual !== currentWA) {
+    showNotif("Anda tidak berhak menghapus jualan ini!", true);
+    return;
+  }
+
+  var deletedId = produkList[idx].id;
+  produkList.splice(idx, 1);
+  saveProduk();
+  renderProduk();
+  showNotif("Jualan dihapus.");
+  hapusProdukDariCloud(deletedId);
+}
+
+function uploadFoto(event, id) {
+  var file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) {
+    showNotif("Foto terlalu besar! Maksimal 3MB.", true);
+    return;
+  }
+  compressImage(file, 700, 0.55, function (dataUrl) {
+    if (!dataUrl) {
+      showNotif("Foto gagal diproses. Coba file gambar lain.", true);
+      return;
+    }
+    var item = null;
+    for (var i = 0; i < produkList.length; i++) {
+      if (produkList[i].id === id) {
+        produkList[i].gambar = dataUrl;
+        item = produkList[i];
+        break;
+      }
+    }
+    saveProduk();
+    renderProduk();
+    showNotif("Foto berhasil diupload!");
+    if (item) simpanProdukKeCloud(item);
+  });
+}
+
+function applyBudget() {
+  var val = $("budgetInput").value;
+  currentBudget = val === "" ? null : Number(val);
+  clearQuickActive();
+  renderProduk();
+}
+function quickBudget(max, btn) {
+  currentBudget = max;
+  $("budgetInput").value = max;
+  clearQuickActive();
+  if (btn) btn.classList.add("active");
+  renderProduk();
+}
+function resetBudget() {
+  currentBudget = null;
+  $("budgetInput").value = "";
+  clearQuickActive();
+  renderProduk();
+}
+function clearQuickActive() {
+  document.querySelectorAll(".quick-budget button").forEach(function (b) {
+    b.classList.remove("active");
+  });
+}
+
+function panggilPenjual(noPenjual, nama, harga) {
+  showNotif("Membuka WhatsApp untuk " + nama + "...");
+  var pesan = encodeURIComponent(
+    "Hai penjual! 👋\n\nSaya tertarik dengan:\n🛍️ Produk: " + nama +
+    "\n💵 Harga: " + rupiah(harga) + "\n\nApakah masih tersedia? Terima kasih."
+  );
+  window.open("https://wa.me/" + noPenjual + "?text=" + pesan, "_blank");
+}
+// ========== VERIFIKASI PENJUAL (BUKTI TRANSAKSI) ==========
+const MIN_TRANSAKSI_VERIFIED = 20;
+
+function getBuktiList() {
+  try {
+    var raw = localStorage.getItem("jbmecca_bukti");
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function saveBuktiList(arr) {
+  return safeSetItem("jbmecca_bukti", JSON.stringify((arr || []).slice(-500)));
+}
+
+function hitungBuktiApproved(noPenjual) {
+  var target = normalisasiWA(noPenjual);
+  return getBuktiList().filter(function (b) {
+    return normalisasiWA(b.noPenjual) === target && b.status === "approved";
+  }).length;
+}
+
+function isPenjualVerified(noPenjual) {
+  return hitungBuktiApproved(noPenjual) >= MIN_TRANSAKSI_VERIFIED;
+}
+
+function bukaUploadBukti(noPenjual) {
+  var noWa = normalisasiWA(noPenjual);
+  if (!noWa) {
+    showNotif("Nomor penjual tidak valid.", true);
+    return;
+  }
+  var input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      showNotif("Foto terlalu besar! Maksimal 3MB.", true);
+      return;
+    }
+    compressImage(file, 700, 0.55, function (dataUrl) {
+      if (!dataUrl) {
+        showNotif("Foto gagal diproses.", true);
+        return;
+      }
+      var bukti = {
+        id: "b_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        noPenjual: noWa,
+        uploader: currentUserLogin,
+        gambar: dataUrl,
+        status: "pending",
+        created_at: new Date().toISOString(),
+        reviewed_by: "",
+        reviewed_at: ""
+      };
+      var arr = getBuktiList();
+      arr.push(bukti);
+      if (!saveBuktiList(arr)) {
+        showNotif("Penyimpanan penuh, bukti gagal disimpan.", true);
+        return;
+      }
+      showNotif("Bukti transaksi terkirim! Menunggu persetujuan admin.");
+      renderProduk();
+
+      if (useSupabase && supabaseClient) {
+        supabaseClient.from("bukti_transaksi").insert([{
+          id: bukti.id,
+          no_penjual: noWa,
+          uploader: currentUserLogin,
+          gambar_url: "",
+          status: "pending"
+        }]).then(function () {}).catch(function () {});
+      }
+    });
+  });
+  input.click();
+}
+
+function renderVerifUserList() {
+  var box = $("verifUserList");
+  if (!box) return;
+  box.innerHTML = "";
+
+  var allBukti = getBuktiList();
+  var map = {};
+  allBukti.forEach(function (b) {
+    var key = normalisasiWA(b.noPenjual);
+    if (!map[key]) map[key] = { noPenjual: key, approved: 0, pending: [], rejected: 0 };
+    if (b.status === "approved") map[key].approved++;
+    else if (b.status === "pending") map[key].pending.push(b);
+    else map[key].rejected++;
+  });
+
+  var keys = Object.keys(map);
+  if (keys.length === 0) {
+    box.innerHTML = '<div class="admin-empty">Belum ada bukti transaksi diunggah.</div>';
+    return;
+  }
+
+  keys.sort(function (a, b) { return map[b].approved - map[a].approved; });
+
+  keys.forEach(function (k) {
+    var data = map[k];
+    var pct = Math.min(100, Math.round((data.approved / MIN_TRANSAKSI_VERIFIED) * 100));
+    var verified = data.approved >= MIN_TRANSAKSI_VERIFIED;
+
+    var wrap = document.createElement("div");
+    wrap.style.marginBottom = "16px";
+
+    var head = document.createElement("div");
+    head.className = "verif-progress";
+    head.innerHTML =
+      "📞 " + escapeHtml(k) +
+      (verified ? ' <span class="verified-badge">✓</span>' : "") +
+      " — " + data.approved + "/" + MIN_TRANSAKSI_VERIFIED + " disetujui" +
+      (data.pending.length ? " · " + data.pending.length + " menunggu" : "") +
+      '<div class="bar"><span style="width:' + pct + '%"></span></div>';
+    wrap.appendChild(head);
+
+    data.pending.forEach(function (b) {
+      var row = document.createElement("div");
+      row.className = "bukti-row";
+
+      var thumb = document.createElement("img");
+      thumb.className = "bukti-thumb";
+      thumb.src = b.gambar || "";
+      thumb.alt = "bukti";
+      thumb.style.cursor = "zoom-in";
+      thumb.addEventListener("click", function () {
+        if (b.gambar) window.open(b.gambar, "_blank");
+      });
+
+      var info = document.createElement("div");
+      info.className = "bukti-info";
+      info.innerHTML = "<strong>" + escapeHtml(b.uploader || "-") + "</strong>" +
+        "<span>" + new Date(b.created_at).toLocaleString("id-ID") + "</span>";
+
+      var acts = document.createElement("div");
+      acts.className = "bukti-actions";
+
+      var btnAcc = document.createElement("button");
+      btnAcc.className = "btn-acc";
+      btnAcc.textContent = "✅ Setujui";
+      btnAcc.addEventListener("click", function () { setStatusBukti(b.id, "approved"); });
+
+      var btnRej = document.createElement("button");
+      btnRej.className = "btn-rej";
+      btnRej.textContent = "❌ Tolak";
+      btnRej.addEventListener("click", function () { setStatusBukti(b.id, "rejected"); });
+
+      acts.appendChild(btnAcc);
+      acts.appendChild(btnRej);
+
+      row.appendChild(thumb);
+      row.appendChild(info);
+      row.appendChild(acts);
+      wrap.appendChild(row);
+    });
+
+    box.appendChild(wrap);
+  });
+}
+
+function setStatusBukti(id, status) {
+  if (!isAdminUser()) {
+    showNotif("Hanya admin yang bisa memverifikasi.", true);
+    return;
+  }
+  var arr = getBuktiList();
+  var found = null;
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i].id === id) {
+      arr[i].status = status;
+      arr[i].reviewed_by = currentUserLogin;
+      arr[i].reviewed_at = new Date().toISOString();
+      found = arr[i];
+      break;
+    }
+  }
+  if (!found) return;
+  saveBuktiList(arr);
+  showNotif("Bukti " + (status === "approved" ? "disetujui ✅" : "ditolak ❌") + ".");
+
+  if (status === "approved" && isPenjualVerified(found.noPenjual)) {
+    showNotif("🎉 Penjual " + found.noPenjual + " sekarang TERVERIFIKASI (centang biru)!");
+  }
+
+  renderVerifUserList();
+  renderProduk();
+
+  if (useSupabase && supabaseClient) {
+    supabaseClient.from("bukti_transaksi")
+      .update({ status: status, reviewed_by: currentUserLogin, reviewed_at: new Date().toISOString() })
+      .eq("id", id)
+      .then(function () {}).catch(function () {});
+  }
+}
+
+function bukaVerifikasiBukti() {
+  if (!isAdminUser()) {
+    showNotif("Hanya admin.", true);
+    return;
+  }
+  $("dropdownMenu").classList.remove("show");
+  renderVerifUserList();
+  $("modalVerifikasi").classList.add("active");
+}
+
+function tutupVerifikasiBukti() {
+  $("modalVerifikasi").classList.remove("active");
+}
+
+// ========== CHAT GLOBAL ==========
+function toggleChat() {
+  var win = $("chatWindow");
+  win.classList.toggle("active");
+  if (win.classList.contains("active")) {
+    $("chatInput").focus();
+    var box = $("chatMessages");
+    box.scrollTop = box.scrollHeight;
+  }
+}
+
+function muatChat() {
+  var box = $("chatMessages");
+  box.innerHTML = "";
+  var data = getChat();
+  data.forEach(function (msg) { appendChatMsg(msg); });
+  box.scrollTop = box.scrollHeight;
+
+  if (!useSupabase || !supabaseClient) return;
+
+  supabaseClient.from("pesan_chat").select("*").order("created_at", { ascending: true }).limit(50)
+    .then(function (res) {
+      if (res.error || !res.data) return;
+      box.innerHTML = "";
+      res.data.forEach(function (msg) { appendChatMsg(msg); });
+      box.scrollTop = box.scrollHeight;
+      saveChat(res.data);
+    })
+    .catch(function () {});
+
+  try {
+    if (realtimeChatChannel) supabaseClient.removeChannel(realtimeChatChannel);
+    realtimeChatChannel = supabaseClient.channel("chat_room")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "pesan_chat" }, function (payload) {
+        var incoming = payload.new;
+        var cached = getChat();
+        var exists = cached.some(function (m) {
+          return m.created_at === incoming.created_at && m.username === incoming.username && m.pesan === incoming.pesan;
+        });
+        if (!exists) {
+          cached.push(incoming);
+          saveChat(cached);
+          appendChatMsg(incoming);
+          box.scrollTop = box.scrollHeight;
+        }
+      })
+      .subscribe();
+  } catch (e) { console.warn("Realtime chat tidak tersedia:", e); }
+}
+
+function appendChatMsg(msg) {
+  var box = $("chatMessages");
+  if (!box) return;
+  var isMe = msg.username === currentUserLogin;
+  var cls = isMe ? "msg-me" : "msg-other";
+  var sender = isMe ? "Anda" : escapeHtml(msg.username);
+  box.insertAdjacentHTML("beforeend",
+    '<div class="chat-msg ' + cls + '"><span class="sender">' + sender + '</span>' + escapeHtml(msg.pesan) + '</div>'
+  );
+}
+
+function kirimPesanChat() {
+  var text = ($("chatInput").value || "").trim();
+  if (!text) return;
+  var msg = {
+    username: currentUserLogin,
+    pesan: text,
+    created_at: new Date().toISOString()
+  };
+
+  if (useSupabase && supabaseClient) {
+    supabaseClient.from("pesan_chat").insert([{ username: currentUserLogin, pesan: text }])
+      .then(function (res) {
+        if (res.error) showNotif("Gagal kirim pesan: " + res.error.message, true);
+        else $("chatInput").value = "";
+      })
+      .catch(function () { showNotif("Koneksi gagal. Pesan belum terkirim.", true); });
+    return;
+  }
+
+  var arr = getChat();
+  arr.push(msg);
+  saveChat(arr);
+  appendChatMsg(msg);
+  $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+  $("chatInput").value = "";
+}
+
+// ========== GRUP NEGO ==========
+function bukaModalGrup() {
+  $("modalBuatGrup").classList.add("active");
+  $("inputNamaGrup").value = "";
+  var noWa = (dbUsers[currentUserLogin] && dbUsers[currentUserLogin].wa) || "";
+  $("inputPenjualGrup").value = noWa;
+}
+function tutupModalGrup() {
+  $("modalBuatGrup").classList.remove("active");
+}
+
+function simpanGrup() {
+  if (!currentUserLogin) {
+    showNotif("Silakan login dulu!", true);
+    return;
+  }
+
+  var namaGrup = ($("inputNamaGrup").value || "").trim();
+  var penjualRaw = ($("inputPenjualGrup").value || "").trim();
+  var penjual = normalisasiWA(penjualRaw);
+
+  if (!namaGrup) {
+    showNotif("Mohon isi Nama Grup!", true);
+    return;
+  }
+  if (!penjual || penjual.length < 10) {
+    showNotif("No Penjual tidak valid! Contoh: 62877xxxxxxxx", true);
+    return;
+  }
+
+  var id = "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  var baru = {
+    id: id,
+    nama_grup: namaGrup,
+    pembuat: currentUserLogin,
+    penjual: penjual,
+    created_at: new Date().toISOString()
+  };
+
+  if (useSupabase && supabaseClient) {
+    supabaseClient.from("grup_chat").insert([{
+      id: id,
+      nama_grup: namaGrup,
+      pembuat: currentUserLogin,
+      penjual: penjual
+    }]).then(function (res) {
+      if (res.error) {
+        showNotif("Gagal simpan ke cloud: " + res.error.message, true);
+      }
+      selesaiBuatGrup(baru);
+    }).catch(function () {
+      selesaiBuatGrup(baru);
+    });
+    return;
+  }
+
+  selesaiBuatGrup(baru);
+}
+
+function selesaiBuatGrup(baru) {
+  var grups = getGrupList();
+  var exists = grups.some(function (g) { return g.id === baru.id; });
+  if (!exists) grups.push(baru);
+  saveGrupList(grups);
+
+  showNotif("Grub \"" + baru.nama_grup + "\" berhasil dibuat!");
+  tutupModalGrup();
+  muatDaftarGrup();
+
+  $("chatWindow").classList.remove("active");
+  $("chatGrupWindow").classList.remove("active");
+  $("grubPanel").classList.add("active");
+}
+
+function getGrupUntukUser() {
+  var all = getGrupList();
+  if (!currentUserLogin) return [];
+
+  var currentWA = normalisasiWA(
+    (dbUsers[currentUserLogin] && dbUsers[currentUserLogin].wa) || ""
+  );
+  var isAdmin = currentUserLogin === "admin" || currentUserLogin === "MC";
+
+  return all.filter(function (g) {
+    if (isAdmin) return true;
+    if (g.pembuat === currentUserLogin) return true;
+    if (normalisasiWA(g.penjual) === currentWA) return true;
+    return false;
+  });
+}
+
+function buatTombolGrup(g) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "grup-item";
+  btn.innerHTML = "💬 " + escapeHtml(g.nama_grup) +
+    ' <small>(Penjual: ' + escapeHtml(g.penjual) + ')</small>';
+  btn.addEventListener("click", function () {
+    bukaChatGrup(g.id, g.nama_grup);
+    $("grubPanel").classList.remove("active");
+  });
+  return btn;
+}
+
+function renderDaftarGrupUI(data) {
+  var badge = $("grubCount");
+  if (badge) {
+    if (data.length > 0) {
+      badge.textContent = String(data.length);
+      badge.style.display = "inline-flex";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  var panelBody = $("grubPanelBody");
+  if (panelBody) {
+    panelBody.innerHTML = "";
+    if (data.length === 0) {
+      panelBody.innerHTML = '<div class="grub-panel-empty">Belum ada grub.<br>Buat dulu lewat tombol "Buat Grup Nego".</div>';
+    } else {
+      data.forEach(function (g) {
+        panelBody.appendChild(buatTombolGrup(g));
+      });
+    }
+  }
+
+  var container = $("daftarGrupContainer");
+  if (!container) return;
+  container.innerHTML = "";
+  if (data.length === 0) return;
+
+  var label = document.createElement("label");
+  label.className = "grup-label";
+  label.textContent = "👥 Grup Nego Anda:";
+  container.appendChild(label);
+  data.forEach(function (g) {
+    container.appendChild(buatTombolGrup(g));
+  });
+}
+
+function muatDaftarGrup() {
+  renderDaftarGrupUI(getGrupUntukUser());
+
+  if (!useSupabase || !supabaseClient) return;
+  supabaseClient.from("grup_chat").select("*").order("created_at", { ascending: false })
+    .then(function (res) {
+      if (res.error || !res.data) return;
+      var cloud = res.data.map(function (row) {
+        return {
+          id: row.id,
+          nama_grup: row.nama_grup,
+          pembuat: row.pembuat,
+          penjual: row.penjual,
+          created_at: row.created_at
+        };
+      });
+      var lokal = getGrupList();
+      var map = {};
+      lokal.forEach(function (g) { map[g.id] = g; });
+      cloud.forEach(function (g) { map[g.id] = g; });
+      var merged = Object.keys(map).map(function (k) { return map[k]; });
+      saveGrupList(merged);
+      renderDaftarGrupUI(getGrupUntukUser());
+    })
+    .catch(function () {});
+}
+
+function toggleGrubPanel() {
+  var panel = $("grubPanel");
+  var isOpen = panel.classList.contains("active");
+  $("chatWindow").classList.remove("active");
+  $("chatGrupWindow").classList.remove("active");
+  if (isOpen) {
+    panel.classList.remove("active");
+  } else {
+    muatDaftarGrup();
+    panel.classList.add("active");
+  }
+}
+
+function bukaChatGrup(grupId, namaGrup) {
+  currentGrupId = grupId;
+  $("judulGrupChat").textContent = "👥 " + namaGrup;
+  $("chatGrupWindow").classList.add("active");
+  $("chatWindow").classList.remove("active");
+  $("grubPanel").classList.remove("active");
+
+  var chatBox = $("chatGrupMessages");
+  chatBox.innerHTML = "";
+  var data = getPesanGrup(grupId);
+  data.forEach(function (msg) { appendGrupMsg(msg); });
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  if (!useSupabase || !supabaseClient) return;
+
+  supabaseClient.from("pesan_grup").select("*").eq("grup_id", grupId).order("created_at", { ascending: true })
+    .then(function (res) {
+      if (res.error || !res.data) return;
+      chatBox.innerHTML = "";
+      res.data.forEach(function (msg) { appendGrupMsg(msg); });
+      chatBox.scrollTop = chatBox.scrollHeight;
+      savePesanGrup(grupId, res.data);
+    })
+    .catch(function () {});
+
+  try {
+    if (realtimeGrupChannel) supabaseClient.removeChannel(realtimeGrupChannel);
+    realtimeGrupChannel = supabaseClient.channel("grup_room_" + grupId)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "pesan_grup",
+        filter: "grup_id=eq." + grupId
+      }, function (payload) {
+        appendGrupMsg(payload.new);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      })
+      .subscribe();
+  } catch (e) {}
+}
+
+function appendGrupMsg(msg) {
+  var chatBox = $("chatGrupMessages");
+  var roleClass = "msg-other";
+  var senderHtml = escapeHtml(msg.pengirim);
+
+  if (msg.role === "admin" || msg.pengirim === "admin" || msg.pengirim === "MC") {
+    senderHtml = '<span class="tag-admin">👑 ' + escapeHtml(msg.pengirim) +
+      ' <span class="badge-admin">ADMIN</span></span>';
+  } else if (msg.pengirim === currentUserLogin) {
+    senderHtml = "Anda";
+    roleClass = "msg-me";
+  }
+
+  var border = (msg.role === "admin") ? ' style="border:1px solid #ffd700;"' : "";
+  chatBox.insertAdjacentHTML("beforeend",
+    '<div class="chat-msg ' + roleClass + '"' + border + '>' +
+    '<span class="sender">' + senderHtml + '</span>' + escapeHtml(msg.pesan) + '</div>'
+  );
+}
+
+function tutupChatGrup() {
+  $("chatGrupWindow").classList.remove("active");
+  currentGrupId = null;
+}
+
+function kirimPesanGrup() {
+  var text = ($("chatGrupInput").value || "").trim();
+  if (!text || !currentGrupId) return;
+
+  var role = (currentUserLogin === "admin" || currentUserLogin === "MC") ? "admin" : "user";
+  var msg = {
+    grup_id: currentGrupId,
+    pengirim: currentUserLogin,
+    role: role,
+    pesan: text,
+    created_at: new Date().toISOString()
+  };
+
+  if (useSupabase && supabaseClient) {
+    supabaseClient.from("pesan_grup").insert([{
+      grup_id: currentGrupId,
+      pengirim: currentUserLogin,
+      role: role,
+      pesan: text
+    }]).then(function (res) {
+      if (res.error) showNotif("Gagal kirim: " + res.error.message, true);
+    });
+    $("chatGrupInput").value = "";
+    return;
+  }
+
+  var arr = getPesanGrup(currentGrupId);
+  arr.push(msg);
+  savePesanGrup(currentGrupId, arr);
+  appendGrupMsg(msg);
+  $("chatGrupMessages").scrollTop = $("chatGrupMessages").scrollHeight;
+  $("chatGrupInput").value = "";
+}
+  // ========== ADMIN: KELOLA PENGGUNA ==========
+  function isAdminUser() {
+    return currentUserLogin === "admin" || currentUserLogin === "MC";
+  }
+
+  function bukaKelolaUser() {
+    if (!isAdminUser()) {
+      showNotif("Hanya admin yang bisa mengakses.", true);
+      return;
+    }
+    $("dropdownMenu").classList.remove("show");
+    renderAdminUserList();
+    $("modalKelolaUser").classList.add("active");
+  }
+
+  function tutupKelolaUser() {
+    $("modalKelolaUser").classList.remove("active");
+  }
+
+  function renderAdminUserList() {
+    var box = $("adminUserList");
+    if (!box) return;
+    box.innerHTML = "";
+
+    var names = Object.keys(dbUsers).sort();
+    if (names.length === 0) {
+      box.innerHTML = '<div class="admin-empty">Belum ada pengguna.</div>';
+      return;
+    }
+
+    names.forEach(function (uname) {
+      var u = dbUsers[uname];
+      if (!u) return;
+      var isSelf = uname === "admin";
+      var banned = !!u.banned;
+
+      var row = document.createElement("div");
+      row.className = "admin-user-row" + (banned ? " banned" : "");
+
+      var info = document.createElement("div");
+      info.className = "admin-user-info";
+      info.innerHTML = "<strong>" + escapeHtml(uname) +
+        (banned ? ' <span class="badge-banned">BANNED</span>' : "") +
+        "</strong><span>📞 " + escapeHtml(u.wa || "-") + "</span>";
+
+      var actions = document.createElement("div");
+      actions.className = "admin-user-actions";
+
+      if (!isSelf) {
+        var btnBan = document.createElement("button");
+        btnBan.type = "button";
+        if (banned) {
+          btnBan.className = "btn-unban";
+          btnBan.textContent = "✅ Unban";
+          btnBan.addEventListener("click", function () { unbanUser(uname); });
+        } else {
+          btnBan.className = "btn-ban";
+          btnBan.textContent = "🚫 Ban";
+          btnBan.addEventListener("click", function () { banUser(uname); });
+        }
+        actions.appendChild(btnBan);
+
+        var btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn-del-user";
+        btnDel.textContent = "🗑️ Hapus";
+        btnDel.addEventListener("click", function () { hapusUser(uname); });
+        actions.appendChild(btnDel);
+      } else {
+        var lock = document.createElement("span");
+        lock.style.cssText = "font-size:0.75rem;color:#888;";
+        lock.textContent = "🔒 Admin utama";
+        actions.appendChild(lock);
+      }
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      box.appendChild(row);
+    });
+  }
+
+  function banUser(uname) {
+    if (!isAdminUser()) return;
+    if (uname === "admin") {
+      showNotif("Admin utama tidak bisa di-ban.", true);
+      return;
+    }
+    if (!dbUsers[uname]) return;
+    if (!confirm("Ban pengguna \"" + uname + "\"?\nMereka tidak bisa login lagi.")) return;
+    dbUsers[uname].banned = true;
+    saveUsers();
+    showNotif("Pengguna \"" + uname + "\" berhasil di-ban.");
+    renderAdminUserList();
+  }
+
+  function unbanUser(uname) {
+    if (!isAdminUser()) return;
+    if (!dbUsers[uname]) return;
+    dbUsers[uname].banned = false;
+    saveUsers();
+    showNotif("Pengguna \"" + uname + "\" berhasil di-unban.");
+    renderAdminUserList();
+  }
+
+  function hapusUser(uname) {
+    if (!isAdminUser()) return;
+    if (uname === "admin") {
+      showNotif("Admin utama tidak bisa dihapus.", true);
+      return;
+    }
+    if (!dbUsers[uname]) return;
+    var noWA = dbUsers[uname].wa || "";
+    if (!confirm("Hapus akun \"" + uname + "\" (No: " + noWA + ")?\nAkun ini akan hilang permanen.")) return;
+    delete dbUsers[uname];
+    saveUsers();
+    showNotif("Akun \"" + uname + "\" dan nomornya berhasil dihapus.");
+    renderAdminUserList();
+  }
+
+  // ========== EVENT BINDING ==========
+  function bindEvents() {
+    // Auth
+    $("btnLogin").addEventListener("click", prosesLogin);
+    $("btnDaftar").addEventListener("click", prosesDaftar);
+    $("btnPaksaHapus").addEventListener("click", paksaHapusNomor);
+    $("linkDaftar").addEventListener("click", function (e) { e.preventDefault(); tampilkanDaftar(); });
+    $("linkLogin").addEventListener("click", function (e) { e.preventDefault(); tampilkanLogin(); });
+
+    $("loginPass").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") prosesLogin();
+    });
+    $("daftarPassConfirm").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") prosesDaftar();
+    });
+
+    // Header menu
+    $("btnGerigi").addEventListener("click", function (e) {
+      e.stopPropagation();
+      $("dropdownMenu").classList.toggle("show");
+    });
+    $("btnGantiSandi").addEventListener("click", bukaModalSandi);
+    $("btnKelolaUser").addEventListener("click", bukaKelolaUser);
+    $("btnTutupKelolaUser").addEventListener("click", tutupKelolaUser);
+    $("btnVerifikasiBukti").addEventListener("click", bukaVerifikasiBukti);
+    $("btnTutupVerifikasi").addEventListener("click", tutupVerifikasiBukti);
+    $("btnLogout").addEventListener("click", prosesLogout);
+
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest(".settings-container")) {
+        $("dropdownMenu").classList.remove("show");
+      }
+    });
+
+    // Budget
+    $("btnCariBudget").addEventListener("click", applyBudget);
+    $("btnResetBudget").addEventListener("click", resetBudget);
+    document.querySelectorAll(".quick-budget button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        quickBudget(Number(btn.getAttribute("data-budget")), btn);
+      });
+    });
+    $("searchInput").addEventListener("input", renderProduk);
+
+    // Jualan
+    $("btnTambahJualan").addEventListener("click", bukaModalTambah);
+    $("btnBatalTambah").addEventListener("click", tutupModalTambah);
+    $("btnSimpanJualan").addEventListener("click", simpanJualan);
+    $("inputFoto").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        showNotif("Foto terlalu besar! Maksimal 3MB.", true);
+        e.target.value = "";
+        return;
+      }
+      tempFotoBase64 = "";
+      fotoSedangDiproses = true;
+      compressImage(file, 700, 0.55, function (dataUrl) {
+        tempFotoBase64 = dataUrl || "";
+        fotoSedangDiproses = false;
+        if (!tempFotoBase64) showNotif("Foto gagal diproses. Coba file gambar lain.", true);
+      });
+    });
+
+    // Sandi
+    $("btnBatalSandi").addEventListener("click", tutupModalSandi);
+    $("btnSimpanSandi").addEventListener("click", simpanSandi);
+
+    // Grup
+    $("btnBuatGrup").addEventListener("click", bukaModalGrup);
+    $("btnBatalGrup").addEventListener("click", tutupModalGrup);
+    $("btnSimpanGrup").addEventListener("click", simpanGrup);
+
+    // Grub panel
+    $("grubToggleBtn").addEventListener("click", toggleGrubPanel);
+    $("btnTutupGrubPanel").addEventListener("click", function () {
+      $("grubPanel").classList.remove("active");
+    });
+
+    // Chat
+    $("chatToggleBtn").addEventListener("click", toggleChat);
+    $("btnTutupChat").addEventListener("click", toggleChat);
+    $("btnKirimChat").addEventListener("click", kirimPesanChat);
+    $("chatInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") kirimPesanChat();
+    });
+
+    $("btnTutupGrup").addEventListener("click", tutupChatGrup);
+    $("btnKirimGrup").addEventListener("click", kirimPesanGrup);
+    $("chatGrupInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") kirimPesanGrup();
+    });
+  }
+
+  bindEvents();
+})();
+</script>
+</body>
+</html>
